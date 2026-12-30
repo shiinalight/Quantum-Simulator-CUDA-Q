@@ -1,73 +1,125 @@
-# Quantum simulator with CUDA-Q
+# The Quantum Desk
 
-Simulating a quantum computer on a CPU, on a GPU and in digital hardware, in four parts:
+I built a quantum computer simulator, and five little toys to explain it. You don't need to know anything about quantum.
 
-1. **Speed test:** how fast is a GPU compared with a CPU?
-2. **Hydrogen molecule:** find its lowest energy and bond length with 4 qubits.
-3. **Noise:** how do gate errors change the results, and does a shorter circuit help?
-4. **Hardware:** a 3-qubit simulator in VHDL, checked against CUDA-Q.
+<a href="https://shiinalight.github.io/quantum-simulator-cudaq/demo/"><img src="results/gifs/desk.gif" alt="A 3D desk with five toys: magic coins, a painting race, two atoms, a whisper game and a chip with eight lamps" width="800"></a>
 
-| Speed test | Hydrogen molecule |
-|---|---|
-| ![GHZ simulation time](results/ghz_speed.png) | ![Hydrogen energy curve](results/h2_curve.png) |
+### ▶ [Play with it in your browser](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)
 
-## 1. GHZ speed test
-A Hadamard gate and a chain of CNOT gates entangle all qubits, so a measurement gives only all 0 or all 1. The simulator stores 2ⁿ numbers for n qubits, so every extra qubit doubles the memory and, for large n, roughly the time.
+---
 
-Results on a free Google Colab T4 (median of 3 runs, all fp64):
+## 1. Magic coins
+
+<img src="results/gifs/coins.gif" alt="Five linked coins always land on the same side, ordinary coins land randomly" width="720">
+
+A qubit is like a spinning coin: 0 and 1 at the same time, until you look.
+
+Link a few of them and something strange happens. Nobody knows how they will land, but **they always land the same way**. This is called entanglement.
+
+<details><summary>The real thing</summary><br>
+
+The circuit is a Hadamard gate and a chain of CNOT gates (a GHZ state). With 2 qubits and 1,000 measurements I got `00` 542 times, `11` 458 times, and never a mix.
+
+Coins are only a comparison. The parts of a real quantum state can also cancel each other out, and coins can't do that.
+
+Notebook: [01_ghz_speed_test.ipynb](01_ghz_speed_test.ipynb)
+</details>
+
+## 2. The painting race
+
+<img src="results/gifs/race.gif" alt="One CPU worker races a GPU team: the team wins the big job, the single worker wins the small one" width="720">
+
+A normal computer can imitate a quantum computer, but every extra qubit **doubles** the work. So who should do it: one strong worker (CPU) or a huge team (GPU)?
+
+- **Big job:** the team is 80 times as fast.
+- **Small job:** the single worker is done before the team has even started.
+
+<details><summary>My measurements</summary><br>
+
+<img src="results/ghz_speed.png" alt="Time against number of qubits for two CPU simulators and a T4 GPU" width="600">
+
+Measured on a free Google Colab T4, median of 3 runs, all fp64. The race uses these times.
 
 | Compared with the GPU | Qubits | CPU time / GPU time |
 |---|---|---|
+| My small NumPy simulator | 25 | about 80 |
+| My small NumPy simulator | 19 | about 16 |
 | CUDA-Q `qpp-cpu` | 19 | about 2,000 |
-| Small NumPy simulator (in the notebook) | 19 | about 16 |
-| Small NumPy simulator (in the notebook) | 25 | about 80 |
 
-**The baseline matters.** `qpp-cpu` is slow, so the 2,000 says more about the CPU program than about the GPU. Below 16 qubits, NumPy is faster than the GPU, because starting work on the GPU has a fixed cost.
+**Why not advertise the 2,000?** `qpp-cpu` is a slow program, so that number says more about it than about the GPU. An optimized CPU simulator would make the gap smaller still.
 
-Limits of this test: CUDA-Q also draws 100 measurements per run and NumPy does not. An optimized CPU simulator would make the gap smaller.
+CUDA-Q also draws 100 measurements per run, NumPy does not. All numbers: [ghz_colab_t4.csv](results/ghz_colab_t4.csv)
+</details>
 
-All measurements: [results/ghz_colab_t4.csv](results/ghz_colab_t4.csv)
+## 3. Two atoms and a marble
 
-## 2. Hydrogen molecule with VQE
-VQE is a loop: a quantum circuit gives the energy for some angles, and a normal optimizer improves the angles.
+<img src="results/gifs/hydrogen.gif" alt="Two hydrogen atoms move together or apart until a marble rests at the lowest point of the energy track" width="720">
 
-- Model: STO-3G, translated to 4 qubits with Jordan-Wigner
-- Circuit: UCCSD with 3 angles
-- Optimizer: COBYLA
+Two hydrogen atoms: too close and they push each other away, too far and the bond breaks. Let go, and they settle where the **energy is lowest**, like a marble in a valley.
+
+Each white dot on the track is an energy I calculated with only 4 qubits.
+
+<details><summary>How it is calculated</summary><br>
+
+<img src="results/h2_curve.png" alt="Energy curve of hydrogen: VQE points on the exact line" width="600">
+
+The method is called VQE. A quantum circuit gives the energy for some angles, a normal optimizer improves the angles, and they repeat.
 
 | | Result |
 |---|---|
 | Bond length | 0.737 Å |
 | Lowest energy | -1.1373 Hartree |
-| Largest error against the exact solution (FCI), 0.3 to 2.5 Å | 0.004 millihartree (goal: below 1.6) |
+| Largest error, 0.3 to 2.5 Å | 0.004 millihartree (goal: below 1.6) |
 
-The errors are this small because the simulation has no noise. The exact solution is exact only within the STO-3G model.
+STO-3G model, Jordan-Wigner, UCCSD circuit with 3 angles, COBYLA. The error is this small because this simulation has no noise.
 
-## 3. Noise
-Each CNOT now has a random error with probability p (depolarizing noise). Single-qubit gates and measurement stay perfect.
+Notebook: [02_hydrogen_vqe.ipynb](02_hydrogen_vqe.ipynb)
+</details>
 
-![Hydrogen energy error with noise](results/h2_noise.png)
+## 4. The whisper game
 
-| Circuit | CNOTs | Reaches chemical accuracy up to | Better than Hartree-Fock up to |
-|---|---|---|---|
-| UCCSD | 56 | p = 0.003 % | p = 0.04 % |
-| Short circuit | 3 | p = 0.05 % | p = 0.7 % |
+<img src="results/gifs/whisper.gif" alt="A message passes through 3 helpers safely, but gets scrambled in a chain of 56" width="720">
 
-Above the Hartree-Fock line, the quantum circuit is worse than a simple calculation without a quantum computer.
+Real quantum computers make small mistakes at every step. It's like whispering a message down a line: the longer the line, the worse it gets.
 
-The short circuit works because the hydrogen ground state is a GHZ state with unequal parts and two flipped qubits. It is made for this small model and does not work for other molecules.
+The usual circuit for hydrogen passes the message 56 times. I use one that needs **only 3**, and it survives about 17 times more noise.
 
-## 4. A 3-qubit simulator in VHDL
-[hardware/qsim3.vhd](hardware/qsim3.vhd) keeps the 8 amplitudes in registers and applies H, X, Z or CNOT.
+<details><summary>Why 3 steps are enough</summary><br>
 
-- **Number format:** signed 16 bit with 14 fraction bits (1.0 = 16384)
-- **Speed:** a gate changes 4 pairs of amplitudes, one pair per clock, so every gate takes 4 clocks
-- **Test:** 201 circuits with 2,092 gates, compared with CUDA-Q. The largest difference is 2/16384, from rounding
-- **Size:** 668 LUTs, 137 flip-flops and 4 DSP blocks for a Lattice iCE40 (Yosys synthesis)
+<img src="results/h2_noise.png" alt="Energy error against noise for the 56-CNOT and the 3-CNOT circuit" width="600">
 
-After H and two CNOTs, amplitudes 0 and 7 are both 11585, which is 0.707: a GHZ state.
+The answer for hydrogen is almost the magic coins again: a GHZ state with unequal parts and two flipped qubits. So the coin circuit from toy 1 needs only a small change.
 
-Limits: only gates with real numbers, so no phase gates. No measurement yet. Simulated and synthesized, but not run on an FPGA board.
+| Circuit | CNOT gates | Better than a simple calculation up to |
+|---|---|---|
+| UCCSD | 56 | 0.04 % errors per CNOT |
+| Short circuit | 3 | 0.7 % errors per CNOT |
+
+The simple calculation is Hartree-Fock, which needs no quantum computer. The short circuit only works for this small molecule. Noise model: depolarizing errors after each CNOT, everything else perfect.
+
+Notebook: [03_noise.ipynb](03_noise.ipynb)
+</details>
+
+## 5. Build it yourself
+
+<img src="results/gifs/chip.gif" alt="A chip with eight lamps: after three gates only the first and the last lamp are lit" width="720">
+
+I also designed a small **chip** that does the same job for 3 qubits. Each lamp is one possible result. Every step mixes or swaps lamps in pairs.
+
+**Challenge:** can you light only the first and the last lamp? [Try it](https://shiinalight.github.io/quantum-simulator-cudaq/demo/#chip)
+
+<details><summary>Inside the chip</summary><br>
+
+Written in VHDL: [hardware/qsim3.vhd](hardware/qsim3.vhd)
+
+- **Numbers:** 8 amplitudes, signed 16 bit with 14 fraction bits (1.0 = 16384)
+- **Gates:** H, X, Z and CNOT, 4 clocks each
+- **Test:** 201 circuits with 2,092 gates against CUDA-Q. The largest difference is 2/16384, from rounding
+- **Size:** 668 LUTs, 137 flip-flops, 4 DSP blocks for a Lattice iCE40 (Yosys)
+
+The browser toy uses the same steps and the same rounding as the chip.
+
+Not done yet: gates with complex numbers, measurement, and running it on a real board.
 
 ```
 cd hardware
@@ -76,14 +128,14 @@ ghdl -e --std=93 tb_qsim3
 ghdl -r --std=93 tb_qsim3
 ```
 The last line should print PASS. `make_vectors.py` creates new test circuits (needs CUDA-Q).
+</details>
+
+---
 
 ## Run the notebooks
-Open a notebook in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in part 1 need a GPU runtime.
 
-| Notebook | Content |
-|---|---|
-| [01_ghz_speed_test.ipynb](01_ghz_speed_test.ipynb) | Entanglement, statevector, CPU and GPU timing |
-| [02_hydrogen_vqe.ipynb](02_hydrogen_vqe.ipynb) | Hamiltonian, UCCSD circuit, VQE, energy curve |
-| [03_noise.ipynb](03_noise.ipynb) | Depolarizing noise, circuit length, a 3-CNOT circuit |
+Open one in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in the first notebook need a GPU.
 
-Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1.
+To run the desk on your own computer: `python -m http.server`, then open `http://localhost:8000/demo/`.
+
+Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1. The demo uses [three.js](https://threejs.org) and the Nunito font.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Quantum Desk</title>
+<meta name="description" content="Five little toys that show how a quantum computer works, built on real results.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" role="img" aria-label="A wooden desk with a small 3D toy on it. Drag to look around, scroll or pinch to zoom."></canvas>
+
+<header>
+  <div>
+    <h1>The Quantum Desk</h1>
+    <p>Five toys that explain my quantum simulator</p>
+    <a href="https://github.com/shiinalight/quantum-simulator-cudaq">Code on GitHub</a>
+  </div>
+</header>
+
+<div class="controls">
+  <p id="status" role="status">Setting up the desk…</p>
+  <div class="bar" id="bar"></div>
+  <nav id="tabs" aria-label="Toys"></nav>
+</div>
+
+<details id="why">
+  <summary>What does it mean?</summary>
+  <div id="whyText"></div>
+</details>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+@font-face { font-family: 'Nunito Variable'; src: url(lib/nunito.woff2) format('woff2'); font-weight: 200 1000; font-display: swap; }
+:root {
+  --ink: #2b2521;
+  --quiet: #6b5f57;
+  --card: rgb(255 253 249 / .94);
+  --accent: #c4501f;
+  --soft: #f3ebe1;
+  font: 700 16px/1.4 "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #cfdcd6; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+header { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+header > * { background: var(--card); border-radius: 14px; padding: 10px 16px; box-shadow: 0 2px 10px rgb(60 35 15 / .14); }
+h1 { font-size: 20px; line-height: 1.2; margin: 0; }
+header p { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--quiet); }
+header a { display: inline-block; font-size: 14px; pointer-events: auto; color: var(--ink); white-space: nowrap; }
+.controls { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 10px; pointer-events: none; }
+#status { margin: 0; padding: 8px 20px; font-size: 19px; font-weight: 800; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgb(60 35 15 / .14); text-align: center; }
+.bar { pointer-events: auto; display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--card); border-radius: 18px; box-shadow: 0 4px 18px rgb(60 35 15 / .2); }
+label { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+output { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; }
+input[type=range] { width: 150px; height: 44px; margin: 0 8px 0 0; accent-color: var(--accent); }
+button { font: inherit; min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; background: var(--soft); color: var(--ink); cursor: pointer; white-space: nowrap; }
+button:hover:enabled { background: #e8dccd; }
+button[aria-pressed=true] { background: var(--ink); color: #fff; }
+button[aria-pressed=true]:hover:enabled { background: #463c36; }
+button.main { background: var(--accent); color: #fff; }
+button.main:hover:enabled { background: #a94318; }
+button:disabled, input:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #1f6f8b; outline-offset: 2px; }
+.choice { display: flex; gap: 2px; padding: 3px; border-radius: 13px; background: var(--soft); }
+.choice button { min-height: 38px; min-width: 40px; padding: 0 13px; border-radius: 10px; }
+.choice button[aria-pressed=false] { background: none; }
+#tabs { pointer-events: auto; display: flex; gap: 4px; max-width: 100%; padding: 5px; overflow-x: auto; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgb(60 35 15 / .14); scrollbar-width: none; }
+#tabs a { flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--quiet); text-decoration: none; white-space: nowrap; }
+#tabs a:hover { background: var(--soft); }
+#tabs a[aria-current] { background: var(--ink); color: #fff; }
+#why { position: fixed; top: 16px; right: 16px; max-width: 330px; border-radius: 14px; background: var(--card); box-shadow: 0 2px 10px rgb(60 35 15 / .14); }
+#why summary { display: flex; align-items: center; min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none; }
+#why summary::-webkit-details-marker { display: none; }
+#whyText { padding: 0 16px 14px; font-weight: 600; font-size: 15px; }
+#whyText p { margin: 0 0 9px; }
+#whyText p:last-child { margin: 0; }
+@media (max-width: 760px) {
+  header { top: max(10px, env(safe-area-inset-top)); left: 10px; right: 10px; }
+  header > * { padding: 8px 12px; font-size: 14px; }
+  h1 { font-size: 17px; }
+  header p { font-size: 13px; }
+  .controls { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
+  #status { font-size: 16px; border-radius: 16px; padding: 8px 14px; }
+  .bar { width: 100%; flex-wrap: wrap; gap: 8px; }
+  .bar > button { flex: 1 1 auto; padding: 0 12px; }
+  .bar label { flex: 1 1 100%; padding-left: 6px; }
+  .bar label input { flex: 1; width: 0; margin: 0; }
+  .choice { flex: 1; }
+  .choice button { flex: 1; }
+  #tabs { width: 100%; border-radius: 18px; }
+  #tabs a { border-radius: 14px; }
+  #why { top: calc(max(10px, env(safe-area-inset-top)) + 92px); right: 10px; left: auto; max-width: calc(100vw - 20px); }
+}
