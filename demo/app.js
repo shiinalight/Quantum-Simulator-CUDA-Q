@@ -1,14 +1,15 @@
 import { Vector3, OrbitControls } from './lib/three.min.js';
 import { Stage, clamp } from './light.js';
-import { Link, Race, Bond, Noise, Core } from './scenes.js';
+import { Coherence, Race, Landscape, Noise, Faults, Core } from './scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const SCENES = [
-  { id: 'link', name: 'Linked qubits', make: Link },
-  { id: 'test', name: 'Speed test', make: Race },
-  { id: 'hydrogen', name: 'Hydrogen', make: Bond },
+  { id: 'coherence', name: 'Entanglement', make: Coherence },
+  { id: 'speed', name: 'Speed test', make: Race },
+  { id: 'hydrogen', name: 'Hydrogen', make: Landscape },
   { id: 'noise', name: 'Noise', make: Noise },
-  { id: 'chip', name: 'My chip', make: Core },
+  { id: 'errors', name: 'Real chip', make: Faults },
+  { id: 'chip', name: 'VHDL chip', make: Core },
 ];
 
 const el = (tag, props = {}, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
@@ -47,9 +48,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let stage, controls, scene, entry, last = 0, drift = 0;
 
 function frameCamera() { // fit the scene between the title and the buttons
-  const w = innerWidth, h = innerHeight, { camera } = stage, { from, at, width } = scene.view;
+  const w = innerWidth, h = innerHeight, { camera } = stage, { from, width } = scene.view;
+  const at = (w < h && scene.view.phone) || scene.view.at;
   stage.resize(w, h, Math.min(devicePixelRatio, 1.5));
-  const panel = h - $('caption').getBoundingClientRect().top, top = w < 760 ? 90 : 60;
+  const panel = h - $('caption').getBoundingClientRect().top, top = w >= 760 ? 60 : scene.chart ? 230 : 90;
   camera.setViewOffset(w, h, 0, (panel - top) / 2, w, h);
   camera.updateProjectionMatrix();
   const target = new Vector3(...at), dir = new Vector3(...from).sub(target);

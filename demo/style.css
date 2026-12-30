@@ -47,5 +47,5 @@ input[type=range] { width: 190px; height: 44px; margin: 0; accent-color: #9a7bff
   input[type=range] { flex: 1; width: 0; }
   #tabs { width: 100%; gap: 22px; }
   #labels span { font-size: 13px; }
-  #chart { left: 18px; right: auto; bottom: auto; top: 118px; width: 190px; font-size: 12px; }
+  #chart { left: 18px; right: auto; bottom: auto; top: 118px; width: 170px; font-size: 12px; }
 }
