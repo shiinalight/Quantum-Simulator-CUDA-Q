@@ -126,7 +126,7 @@ The last line should print PASS. `make_vectors.py` creates new test circuits (ne
 
 ## 6. On a real quantum chip
 
-I ran the circuits on `ibm_kingston`, a superconducting chip from IBM with 156 qubits (30 December 2026, 3.5 minutes of quantum time).
+I ran the circuits on `ibm_kingston`, a superconducting chip from IBM with 156 qubits (30 December 2026, 5 minutes of quantum time).
 
 **Is the GHZ state really entangled?** Seeing only all 0 or all 1 is not enough, because a random classical mix gives the same counts. The proof is the coherence between the two parts. Turning every qubit by φ makes the parity follow cos(nφ), and a fidelity above 0.5 proves entanglement between all n qubits.
 
@@ -153,9 +153,19 @@ Hartree-Fock without a quantum computer is 20.5 above.
 
 **Why it failed.** The wrong results follow the circuit: `1101`, `1111` and `1011` appear in about 1% of the runs each. That is what happens when a CNOT flips its target and the next CNOTs pass the error on. So each CNOT failed about 1% of the time here, several times the reported 0.2%.
 
-**What helped.** The molecule has one spin-up and one spin-down electron. Results that break this rule must be errors and can be thrown away. With that, the short circuit is slightly better than Hartree-Fock, but only by 1.8 standard errors. More shots are needed to be sure.
+**What helped.** The molecule has one spin-up and one spin-down electron. Results that break this rule must be errors and can be thrown away. With that, the short circuit was slightly better than Hartree-Fock, but only by 1.8 standard errors. That is not enough to be sure.
 
-Notebook: [04_quantum_chip.ipynb](04_quantum_chip.ipynb) · Raw counts: [real_chip_counts.json](results/real_chip_counts.json)
+**So I measured again.** I fixed the rule before the run ([commit b152b66](https://github.com/shiinalight/quantum-simulator-cudaq/commit/b152b66)): same circuit, same corrections, 360,448 shots, and "better" only counts above 3 standard errors.
+
+| Short circuit, second run | Raw | Readout corrected | + symmetry check |
+|---|---|---|---|
+| Energy above exact, in millihartree | 78.1 ± 1.5 | 66.1 ± 1.5 | **12.6 ± 0.8** |
+
+This is 9.6 standard errors below Hartree-Fock. So the 3-gate circuit does find part of the energy that Hartree-Fock misses, but only when the results that break the electron rule are thrown away (6% of them).
+
+**What this does not show.** A laptop solves this molecule exactly, so this is no advantage over a normal computer. Chemistry also needs an error of about 1.6 millihartree, and 12.6 is still far from that.
+
+Notebooks: [04_quantum_chip.ipynb](04_quantum_chip.ipynb), [05_more_shots.ipynb](05_more_shots.ipynb) · Raw counts: [real_chip_counts.json](results/real_chip_counts.json), [more_shots_counts.json](results/more_shots_counts.json)
 
 ---
 
