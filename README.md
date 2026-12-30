@@ -124,6 +124,28 @@ ghdl -r --std=93 tb_qsim3
 ```
 The last line should print PASS. `make_vectors.py` creates new test circuits (needs CUDA-Q).
 
+## 6. On a quantum chip
+
+Everything above is simulated. This part prepares the test on real hardware: the same circuits, compiled for IBM's 156-qubit chip `ibm_kingston`.
+
+**Status:** tested on `FakeKingston`, a simulation with the measured error rates of that chip. The run on the real chip is next.
+
+**Is the GHZ state really entangled?** Seeing only all 0 or all 1 is not enough, because a random classical mix gives the same counts. The proof is the coherence between the two parts. Turning every qubit by φ makes the parity follow cos(nφ), and a fidelity above 0.5 proves entanglement between all n qubits.
+
+<img src="results/ghz_fidelity_fake_kingston.png" alt="Parity oscillation for 3 and 6 qubits, and GHZ fidelity from 0.98 at 2 qubits to 0.89 at 8 qubits" width="800">
+
+**Hydrogen, energy above the exact value in millihartree:**
+
+| Circuit | Two-qubit gates | Raw | Readout corrected |
+|---|---|---|---|
+| Hartree-Fock | 0 | 29.0 ± 0.4 | 20.5 ± 0.4 |
+| Short circuit | 3 | 26.1 ± 1.6 | **8.7 ± 1.7** |
+| UCCSD double excitation | 39 | 100.7 ± 2.3 | 74.9 ± 2.4 |
+
+Hartree-Fock without a quantum computer is 20.5 above. So the noise model in part 4 was too optimistic: with readout errors, not even the 3-gate circuit beats it. After correcting the readout, it does.
+
+Notebook: [04_quantum_chip.ipynb](04_quantum_chip.ipynb)
+
 ---
 
 ## Try it yourself
