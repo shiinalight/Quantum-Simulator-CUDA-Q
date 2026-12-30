@@ -1,44 +1,45 @@
-# The Quantum Desk
+# Can a normal computer pretend to be a quantum computer?
 
-I built a quantum computer simulator, and five little toys to explain it. You don't need to know anything about quantum.
+[<img src="media/qubit.gif" alt="A glowing ball of blue and pink points, both 0 and 1, turns blue when someone looks" width="800">](media/quantum-simulator.mp4)
 
-<a href="https://shiinalight.github.io/quantum-simulator-cudaq/demo/"><img src="results/gifs/desk.gif" alt="A 3D desk with five toys: magic coins, a painting race, two atoms, a whisper game and a chip with eight lamps" width="800"></a>
+**[Watch the whole story](media/quantum-simulator.mp4)** (1:46, captions, no sound)
 
-### ▶ [Play with it in your browser](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)
+I built a quantum computer simulator, tested it on a CPU and a GPU, used it on a molecule, made it survive noise, and designed a small chip that does the same job. You don't need to know quantum to follow along.
 
 ---
 
-## 1. Magic coins
+## 1. Linked qubits
 
-<img src="results/gifs/coins.gif" alt="Five linked coins always land on the same side, ordinary coins land randomly" width="720">
+<img src="media/linked.gif" alt="Eight strands of light, blue and pink at once, all turn the same colour in one moment" width="640">
 
-A qubit is like a spinning coin: 0 and 1 at the same time, until you look.
+A qubit can be 0 and 1 at the same time, until you look. Then it picks one.
 
-Link a few of them and something strange happens. Nobody knows how they will land, but **they always land the same way**. This is called entanglement.
+Gates can link qubits. Look at eight linked ones, and **they all pick the same**: all 0 or all 1, never a mix. This is entanglement.
 
-<details><summary>The real thing</summary><br>
+<details><summary>The details</summary><br>
 
 The circuit is a Hadamard gate and a chain of CNOT gates (a GHZ state). With 2 qubits and 1,000 measurements I got `00` 542 times, `11` 458 times, and never a mix.
-
-Coins are only a comparison. The parts of a real quantum state can also cancel each other out, and coins can't do that.
 
 Notebook: [01_ghz_speed_test.ipynb](01_ghz_speed_test.ipynb)
 </details>
 
-## 2. The painting race
+## 2. The speed test
 
-<img src="results/gifs/race.gif" alt="One CPU worker races a GPU team: the team wins the big job, the single worker wins the small one" width="720">
+<img src="media/speed-test.gif" alt="CPU and GPU run the same 25 gates. After 67 ms the GPU has finished, the CPU is still on gate 1" width="640">
 
-A normal computer can imitate a quantum computer, but every extra qubit **doubles** the work. So who should do it: one strong worker (CPU) or a huge team (GPU)?
+To imitate qubits, a computer keeps a long list of numbers. Every extra qubit **doubles** the list, and every gate means going through all of it again.
 
-- **Big job:** the team is 80 times as fast.
-- **Small job:** the single worker is done before the team has even started.
+I ran the same circuit on both: 25 qubits, 25 gates, 33 million numbers.
 
-<details><summary>My measurements</summary><br>
+- **GPU:** 67 ms
+- **CPU:** 5,346 ms, about 80 times as long
+- **Below 16 qubits the CPU wins,** because the GPU needs time to get started.
+
+<details><summary>All measurements</summary><br>
 
 <img src="results/ghz_speed.png" alt="Time against number of qubits for two CPU simulators and a T4 GPU" width="600">
 
-Measured on a free Google Colab T4, median of 3 runs, all fp64. The race uses these times.
+Measured on a free Google Colab T4, median of 3 runs, all fp64. 
 
 | Compared with the GPU | Qubits | CPU time / GPU time |
 |---|---|---|
@@ -51,13 +52,13 @@ Measured on a free Google Colab T4, median of 3 runs, all fp64. The race uses th
 CUDA-Q also draws 100 measurements per run, NumPy does not. All numbers: [ghz_colab_t4.csv](results/ghz_colab_t4.csv)
 </details>
 
-## 3. Two atoms and a marble
+## 3. A real molecule
 
-<img src="results/gifs/hydrogen.gif" alt="Two hydrogen atoms move together or apart until a marble rests at the lowest point of the energy track" width="720">
+<img src="media/hydrogen.gif" alt="Two electron clouds move together, overshoot and settle while the energy curve is drawn" width="640">
 
-Two hydrogen atoms: too close and they push each other away, too far and the bond breaks. Let go, and they settle where the **energy is lowest**, like a marble in a valley.
+Two hydrogen atoms: too close and they push each other away, too far and the bond breaks. In between, the energy is lowest. That distance is the length of the bond.
 
-Each white dot on the track is an energy I calculated with only 4 qubits.
+With 4 qubits I found **0.74 Å**, less than a billionth of a metre.
 
 <details><summary>How it is calculated</summary><br>
 
@@ -76,19 +77,19 @@ STO-3G model, Jordan-Wigner, UCCSD circuit with 3 angles, COBYLA. The error is t
 Notebook: [02_hydrogen_vqe.ipynb](02_hydrogen_vqe.ipynb)
 </details>
 
-## 4. The whisper game
+## 4. Noise
 
-<img src="results/gifs/whisper.gif" alt="A message passes through 3 helpers safely, but gets scrambled in a chain of 56" width="720">
+<img src="media/noise.gif" alt="Points of light fly through 3 gates and through 56 gates. 97 percent survive the short way, 57 percent the long one" width="640">
 
-Real quantum computers make small mistakes at every step. It's like whispering a message down a line: the longer the line, the worse it gets.
+Real quantum gates make mistakes. If each gate fails 1% of the time, only 57 of 100 runs survive the usual circuit for hydrogen, which has 56 linking gates.
 
-The usual circuit for hydrogen passes the message 56 times. I use one that needs **only 3**, and it survives about 17 times more noise.
+I use a circuit that needs **only 3**. Now 97 of 100 survive.
 
-<details><summary>Why 3 steps are enough</summary><br>
+<details><summary>Why 3 gates are enough</summary><br>
 
 <img src="results/h2_noise.png" alt="Energy error against noise for the 56-CNOT and the 3-CNOT circuit" width="600">
 
-The answer for hydrogen is almost the magic coins again: a GHZ state with unequal parts and two flipped qubits. So the coin circuit from toy 1 needs only a small change.
+The answer for hydrogen is almost the linked strands again: a GHZ state with unequal parts and two flipped qubits. So the circuit from part 1 needs only a small change.
 
 | Circuit | CNOT gates | Better than a simple calculation up to |
 |---|---|---|
@@ -100,13 +101,11 @@ The simple calculation is Hartree-Fock, which needs no quantum computer. The sho
 Notebook: [03_noise.ipynb](03_noise.ipynb)
 </details>
 
-## 5. Build it yourself
+## 5. My own chip
 
-<img src="results/gifs/chip.gif" alt="A chip with eight lamps: after three gates only the first and the last lamp are lit" width="720">
+<img src="media/chip.gif" alt="A chip drawn in light with eight columns. After three gates only the first and the last column are lit" width="640">
 
-I also designed a small **chip** that does the same job for 3 qubits. Each lamp is one possible result. Every step mixes or swaps lamps in pairs.
-
-**Challenge:** can you light only the first and the last lamp? [Try it](https://shiinalight.github.io/quantum-simulator-cudaq/demo/#chip)
+I also designed a chip that simulates 3 qubits. It holds 8 numbers, one for each possible result, and changes them in pairs: one pair per clock, four clocks per gate.
 
 <details><summary>Inside the chip</summary><br>
 
@@ -117,7 +116,7 @@ Written in VHDL: [hardware/qsim3.vhd](hardware/qsim3.vhd)
 - **Test:** 201 circuits with 2,092 gates against CUDA-Q. The largest difference is 2/16384, from rounding
 - **Size:** 668 LUTs, 137 flip-flops, 4 DSP blocks for a Lattice iCE40 (Yosys)
 
-The browser toy uses the same steps and the same rounding as the chip.
+The interactive page uses the same steps and the same rounding as the chip.
 
 Not done yet: gates with complex numbers, measurement, and running it on a real board.
 
@@ -132,10 +131,15 @@ The last line should print PASS. `make_vectors.py` creates new test circuits (ne
 
 ---
 
-## Run the notebooks
+## Try it yourself
 
-Open one in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in the first notebook need a GPU.
+**Interactive version:** link qubits, run the race with 4 to 25 qubits, pull atoms apart, add noise and program the chip.
 
-To run the desk on your own computer: `python -m http.server`, then open `http://localhost:8000/demo/`.
+```
+python -m http.server
+```
+Then open `http://localhost:8000/demo/`.
 
-Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1. The demo uses [three.js](https://threejs.org) and the Nunito font.
+**Notebooks:** open one in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in the first notebook need a GPU.
+
+Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1. The interactive version uses [three.js](https://threejs.org) and the Inter font. The electron clouds are a simple model, the energies are calculated.

@@ -3,32 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Quantum Desk</title>
-<meta name="description" content="Five little toys that show how a quantum computer works, built on real results.">
+<meta name="theme-color" content="#000000">
+<title>Quantum simulator</title>
+<meta name="description" content="Five interactive scenes about my quantum simulator: linked qubits, a CPU and GPU speed test, hydrogen, noise and a chip.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="view" role="img" aria-label="A wooden desk with a small 3D toy on it. Drag to look around, scroll or pinch to zoom."></canvas>
+<canvas id="view" role="img" aria-label="Points of light in a dark 3D space. Drag to look around, scroll or pinch to zoom."></canvas>
+<div id="labels" aria-hidden="true"></div>
 
 <header>
-  <div>
-    <h1>The Quantum Desk</h1>
-    <p>Five toys that explain my quantum simulator</p>
-    <a href="https://github.com/shiinalight/quantum-simulator-cudaq">Code on GitHub</a>
-  </div>
+  <h1 id="title">Quantum simulator</h1>
+  <p id="note"></p>
 </header>
+<a id="code" href="https://github.com/shiinalight/quantum-simulator-cudaq">Code</a>
+<div id="chart"></div>
 
-<div class="controls">
-  <p id="status" role="status">Setting up the desk…</p>
-  <div class="bar" id="bar"></div>
-  <nav id="tabs" aria-label="Toys"></nav>
-</div>
-
-<details id="why">
-  <summary>What does it mean?</summary>
-  <div id="whyText"></div>
-</details>
+<footer>
+  <p id="caption" role="status">Loading…</p>
+  <div id="bar"></div>
+  <nav id="tabs" aria-label="Scenes"></nav>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
