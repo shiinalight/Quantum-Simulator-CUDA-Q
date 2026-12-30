@@ -124,27 +124,38 @@ ghdl -r --std=93 tb_qsim3
 ```
 The last line should print PASS. `make_vectors.py` creates new test circuits (needs CUDA-Q).
 
-## 6. On a quantum chip
+## 6. On a real quantum chip
 
-Everything above is simulated. This part prepares the test on real hardware: the same circuits, compiled for IBM's 156-qubit chip `ibm_kingston`.
-
-**Status:** tested on `FakeKingston`, a simulation with the measured error rates of that chip. The run on the real chip is next.
+I ran the circuits on `ibm_kingston`, a superconducting chip from IBM with 156 qubits (30 December 2026, 3.5 minutes of quantum time).
 
 **Is the GHZ state really entangled?** Seeing only all 0 or all 1 is not enough, because a random classical mix gives the same counts. The proof is the coherence between the two parts. Turning every qubit by φ makes the parity follow cos(nφ), and a fidelity above 0.5 proves entanglement between all n qubits.
 
-<img src="results/ghz_fidelity_fake_kingston.png" alt="Parity oscillation for 3 and 6 qubits, and GHZ fidelity from 0.98 at 2 qubits to 0.89 at 8 qubits" width="800">
+<img src="results/ghz_ibm_kingston.png" alt="Measured parity oscillation for 3 and 6 qubits, and GHZ fidelity from 0.97 at 2 qubits to 0.81 at 8 qubits" width="800">
 
-**Hydrogen, energy above the exact value in millihartree:**
+| Qubits | 2 | 3 | 4 | 6 | 8 |
+|---|---|---|---|---|---|
+| Fidelity, real chip | 0.972 | 0.931 | 0.903 | 0.843 | **0.810** |
+| Fidelity, simulated chip | 0.978 | 0.967 | 0.950 | 0.927 | 0.888 |
 
-| Circuit | Two-qubit gates | Raw | Readout corrected |
+All states up to 8 qubits are entangled. The uncertainty is 0.006 or less.
+
+**Hydrogen: my prediction failed.** Part 4 predicted that the 3-gate circuit beats the Hartree-Fock energy at the error rates of this chip. A simulation of the chip agreed, once readout errors were corrected. The real chip did not:
+
+<img src="results/h2_ibm_kingston.png" alt="Hydrogen energy errors on ibm_kingston: raw, readout corrected, and with symmetry check" width="800">
+
+| Energy above exact, in millihartree | Raw | Readout corrected | + symmetry check |
 |---|---|---|---|
-| Hartree-Fock | 0 | 29.0 ± 0.4 | 20.5 ± 0.4 |
-| Short circuit | 3 | 26.1 ± 1.6 | **8.7 ± 1.7** |
-| UCCSD double excitation | 39 | 100.7 ± 2.3 | 74.9 ± 2.4 |
+| Hartree-Fock, 0 gates | 30.8 ± 0.5 | 20.6 ± 0.5 | 21.3 ± 0.3 |
+| Short circuit, 3 gates | 73.8 ± 3.8 | 56.9 ± 3.9 | **15.7 ± 2.7** |
+| UCCSD double excitation, 39 gates | 169.6 ± 2.0 | 150.4 ± 2.1 | 26.6 ± 1.2 |
 
-Hartree-Fock without a quantum computer is 20.5 above. So the noise model in part 4 was too optimistic: with readout errors, not even the 3-gate circuit beats it. After correcting the readout, it does.
+Hartree-Fock without a quantum computer is 20.5 above.
 
-Notebook: [04_quantum_chip.ipynb](04_quantum_chip.ipynb)
+**Why it failed.** The wrong results follow the circuit: `1101`, `1111` and `1011` appear in about 1% of the runs each. That is what happens when a CNOT flips its target and the next CNOTs pass the error on. So each CNOT failed about 1% of the time here, several times the reported 0.2%.
+
+**What helped.** The molecule has one spin-up and one spin-down electron. Results that break this rule must be errors and can be thrown away. With that, the short circuit is slightly better than Hartree-Fock, but only by 1.8 standard errors. More shots are needed to be sure.
+
+Notebook: [04_quantum_chip.ipynb](04_quantum_chip.ipynb) · Raw counts: [real_chip_counts.json](results/real_chip_counts.json)
 
 ---
 
