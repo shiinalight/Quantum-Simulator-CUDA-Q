@@ -1,9 +1,11 @@
 # Quantum simulator with CUDA-Q
 
-Simulating a quantum computer on normal hardware, in two parts:
+Simulating a quantum computer on a CPU, on a GPU and in digital hardware, in four parts:
 
 1. **Speed test:** how fast is a GPU compared with a CPU?
 2. **Hydrogen molecule:** find its lowest energy and bond length with 4 qubits.
+3. **Noise:** how do gate errors change the results, and does a shorter circuit help?
+4. **Hardware:** a 3-qubit simulator in VHDL, checked against CUDA-Q.
 
 | Speed test | Hydrogen molecule |
 |---|---|
@@ -41,12 +43,47 @@ VQE is a loop: a quantum circuit gives the energy for some angles, and a normal 
 
 The errors are this small because the simulation has no noise. The exact solution is exact only within the STO-3G model.
 
-## Run it
+## 3. Noise
+Each CNOT now has a random error with probability p (depolarizing noise). Single-qubit gates and measurement stay perfect.
+
+![Hydrogen energy error with noise](results/h2_noise.png)
+
+| Circuit | CNOTs | Reaches chemical accuracy up to | Better than Hartree-Fock up to |
+|---|---|---|---|
+| UCCSD | 56 | p = 0.003 % | p = 0.04 % |
+| Short circuit | 3 | p = 0.05 % | p = 0.7 % |
+
+Above the Hartree-Fock line, the quantum circuit is worse than a simple calculation without a quantum computer.
+
+The short circuit works because the hydrogen ground state is a GHZ state with unequal parts and two flipped qubits. It is made for this small model and does not work for other molecules.
+
+## 4. A 3-qubit simulator in VHDL
+[hardware/qsim3.vhd](hardware/qsim3.vhd) keeps the 8 amplitudes in registers and applies H, X, Z or CNOT.
+
+- **Number format:** signed 16 bit with 14 fraction bits (1.0 = 16384)
+- **Speed:** a gate changes 4 pairs of amplitudes, one pair per clock, so every gate takes 4 clocks
+- **Test:** 201 circuits with 2,092 gates, compared with CUDA-Q. The largest difference is 2/16384, from rounding
+- **Size:** 668 LUTs, 137 flip-flops and 4 DSP blocks for a Lattice iCE40 (Yosys synthesis)
+
+After H and two CNOTs, amplitudes 0 and 7 are both 11585, which is 0.707: a GHZ state.
+
+Limits: only gates with real numbers, so no phase gates. No measurement yet. Simulated and synthesized, but not run on an FPGA board.
+
+```
+cd hardware
+ghdl -a --std=93 qsim3.vhd tb_qsim3.vhd
+ghdl -e --std=93 tb_qsim3
+ghdl -r --std=93 tb_qsim3
+```
+The last line should print PASS. `make_vectors.py` creates new test circuits (needs CUDA-Q).
+
+## Run the notebooks
 Open a notebook in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in part 1 need a GPU runtime.
 
 | Notebook | Content |
 |---|---|
 | [01_ghz_speed_test.ipynb](01_ghz_speed_test.ipynb) | Entanglement, statevector, CPU and GPU timing |
 | [02_hydrogen_vqe.ipynb](02_hydrogen_vqe.ipynb) | Hamiltonian, UCCSD circuit, VQE, energy curve |
+| [03_noise.ipynb](03_noise.ipynb) | Depolarizing noise, circuit length, a 3-CNOT circuit |
 
-Tested with CUDA-Q 0.17.0 and Python 3.13.
+Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1.

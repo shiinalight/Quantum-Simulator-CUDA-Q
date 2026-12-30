@@ -1,0 +1,6 @@
+*.o
+*.cf
+tb_qsim3
+*.vcd
+__pycache__/
+.ipynb_checkpoints/
