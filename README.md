@@ -2,7 +2,7 @@
 
 [<img src="media/coherence.gif" alt="Density matrix of a 3-qubit GHZ state as four columns of light. The corner columns change their phase three times per turn. Without coherence they disappear and the parity wave becomes flat" width="100%">](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)
 
-I simulate quantum circuits with CUDA-Q on a GPU, run the same circuits on IBM's 156-qubit chip `ibm_kingston`, and build a small statevector simulator in VHDL. Every number here is measured or calculated in this repo.
+I simulate quantum circuits with CUDA-Q on a GPU, run the same circuits on IBM's 156-qubit chip `ibm_kingston`, and build a small statevector simulator in VHDL. All results are measured or calculated in this repo.
 
 **[Open the interactive version](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)**
 
@@ -69,7 +69,7 @@ Hydrogen in the STO-3G basis has 4 spin orbitals. Jordan-Wigner turns them into 
 
 By symmetry, the ground state needs only two arrangements of the electrons:
 
-$$|\psi(\theta)\rangle = \cos\tfrac{\theta}{2}\,|1100\rangle + \sin\tfrac{\theta}{2}\,|0011\rangle$$
+$$|\psi(\theta)\rangle = \cos\tfrac{\theta}{2} |1100\rangle + \sin\tfrac{\theta}{2} |0011\rangle$$
 
 Hartree-Fock is the line θ = 0. The exact energy is the valley floor. The difference is the correlation energy:
 
