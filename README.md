@@ -1,8 +1,8 @@
 # Can a normal computer pretend to be a quantum computer?
 
-[<img src="media/qubit.gif" alt="A glowing ball of blue and pink points, both 0 and 1, turns blue when someone looks" width="800">](media/quantum-simulator.mp4)
+[<img src="media/qubit.gif" alt="A glowing ball of blue and pink points, both 0 and 1, turns blue when someone looks" width="800">](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)
 
-**[Watch the whole story](media/quantum-simulator.mp4)** (1:46, captions, no sound)
+**[Open the interactive version](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)**
 
 I built a quantum computer simulator, tested it on a CPU and a GPU, used it on a molecule, made it survive noise, and designed a small chip that does the same job. You don't need to know quantum to follow along.
 
@@ -128,12 +128,7 @@ The last line should print PASS. `make_vectors.py` creates new test circuits (ne
 
 ## Try it yourself
 
-**Interactive version:** link qubits, run the race with 4 to 25 qubits, pull atoms apart, add noise and program the chip.
-
-```
-python -m http.server
-```
-Then open `http://localhost:8000/demo/`.
+**[Interactive version](https://shiinalight.github.io/quantum-simulator-cudaq/demo/):** link qubits, run the race with 4 to 25 qubits, pull atoms apart, add noise and program the chip. To run it locally, use `python -m http.server` and open `http://localhost:8000/demo/`.
 
 **Notebooks:** open one in [Google Colab](https://colab.research.google.com/) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in the first notebook need a GPU.
 
