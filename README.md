@@ -16,12 +16,11 @@ A qubit can be 0 and 1 at the same time, until you look. Then it picks one.
 
 Gates can link qubits. Look at eight linked ones, and **they all pick the same**: all 0 or all 1, never a mix. This is entanglement.
 
-<details><summary>The details</summary><br>
+### The details
 
 The circuit is a Hadamard gate and a chain of CNOT gates (a GHZ state). With 2 qubits and 1,000 measurements I got `00` 542 times, `11` 458 times, and never a mix.
 
 Notebook: [01_ghz_speed_test.ipynb](01_ghz_speed_test.ipynb)
-</details>
 
 ## 2. The speed test
 
@@ -35,11 +34,11 @@ I ran the same circuit on both: 25 qubits, 25 gates, 33 million numbers.
 - **CPU:** 5,346 ms, about 80 times as long
 - **Below 16 qubits the CPU wins,** because the GPU needs time to get started.
 
-<details><summary>All measurements</summary><br>
+### All measurements
 
 <img src="results/ghz_speed.png" alt="Time against number of qubits for two CPU simulators and a T4 GPU" width="600">
 
-Measured on a free Google Colab T4, median of 3 runs, all fp64. 
+Measured on a free Google Colab T4, median of 3 runs, all fp64.
 
 | Compared with the GPU | Qubits | CPU time / GPU time |
 |---|---|---|
@@ -50,7 +49,6 @@ Measured on a free Google Colab T4, median of 3 runs, all fp64.
 **Why not advertise the 2,000?** `qpp-cpu` is a slow program, so that number says more about it than about the GPU. An optimized CPU simulator would make the gap smaller still.
 
 CUDA-Q also draws 100 measurements per run, NumPy does not. All numbers: [ghz_colab_t4.csv](results/ghz_colab_t4.csv)
-</details>
 
 ## 3. A real molecule
 
@@ -60,7 +58,7 @@ Two hydrogen atoms: too close and they push each other away, too far and the bon
 
 With 4 qubits I found **0.74 Å**, less than a billionth of a metre.
 
-<details><summary>How it is calculated</summary><br>
+### How it is calculated
 
 <img src="results/h2_curve.png" alt="Energy curve of hydrogen: VQE points on the exact line" width="600">
 
@@ -75,7 +73,6 @@ The method is called VQE. A quantum circuit gives the energy for some angles, a 
 STO-3G model, Jordan-Wigner, UCCSD circuit with 3 angles, COBYLA. The error is this small because this simulation has no noise.
 
 Notebook: [02_hydrogen_vqe.ipynb](02_hydrogen_vqe.ipynb)
-</details>
 
 ## 4. Noise
 
@@ -85,7 +82,7 @@ Real quantum gates make mistakes. If each gate fails 1% of the time, only 57 of 
 
 I use a circuit that needs **only 3**. Now 97 of 100 survive.
 
-<details><summary>Why 3 gates are enough</summary><br>
+### Why 3 gates are enough
 
 <img src="results/h2_noise.png" alt="Energy error against noise for the 56-CNOT and the 3-CNOT circuit" width="600">
 
@@ -99,7 +96,6 @@ The answer for hydrogen is almost the linked strands again: a GHZ state with une
 The simple calculation is Hartree-Fock, which needs no quantum computer. The short circuit only works for this small molecule. Noise model: depolarizing errors after each CNOT, everything else perfect.
 
 Notebook: [03_noise.ipynb](03_noise.ipynb)
-</details>
 
 ## 5. My own chip
 
@@ -107,7 +103,7 @@ Notebook: [03_noise.ipynb](03_noise.ipynb)
 
 I also designed a chip that simulates 3 qubits. It holds 8 numbers, one for each possible result, and changes them in pairs: one pair per clock, four clocks per gate.
 
-<details><summary>Inside the chip</summary><br>
+### Inside the chip
 
 Written in VHDL: [hardware/qsim3.vhd](hardware/qsim3.vhd)
 
@@ -127,7 +123,6 @@ ghdl -e --std=93 tb_qsim3
 ghdl -r --std=93 tb_qsim3
 ```
 The last line should print PASS. `make_vectors.py` creates new test circuits (needs CUDA-Q).
-</details>
 
 ---
 
