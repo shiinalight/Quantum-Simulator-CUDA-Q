@@ -1,10 +1,10 @@
 # Quantum simulation: GPU, real chip and VHDL
 
-[<img src="media/coherence.gif" alt="Density matrix of a 3-qubit GHZ state as four columns of light. The corner columns change their phase three times per turn. Without coherence they disappear and the parity wave becomes flat" width="100%">](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)
+[<img src="media/coherence.gif" alt="Density matrix of a 3-qubit GHZ state as four columns of light. The corner columns change their phase three times per turn. Without coherence they disappear and the parity wave becomes flat" width="100%">](https://shiinalight.github.io/Quantum-Simulator-CUDA-Q/demo/)
 
 I simulate quantum circuits with CUDA-Q on a GPU, run the same circuits on IBM's 156-qubit chip `ibm_kingston`, and build a small statevector simulator in VHDL. All results are measured or calculated in this repo.
 
-**[Open the interactive version](https://shiinalight.github.io/quantum-simulator-cudaq/demo/)**
+**[Open the interactive version](https://shiinalight.github.io/Quantum-Simulator-CUDA-Q/demo/)**
 
 | Question | Answer |
 |---|---|
@@ -118,7 +118,7 @@ Each appears in about 1% of the runs, several times more than 0.2% per gate woul
 
 **Symmetry finds them.** The molecule has one electron with spin up and one with spin down. All three fingerprints break this rule, so they can be thrown away [[2]](#references).
 
-**Then I measured again.** In the first run the short circuit was only 1.8 standard errors better than Hartree-Fock. So I [fixed the rule before the second run](https://github.com/shiinalight/quantum-simulator-cudaq/commit/b152b66): same circuit, same corrections, 360,448 shots, and "better" means more than 3 standard errors.
+**Then I measured again.** In the first run the short circuit was only 1.8 standard errors better than Hartree-Fock. So I [fixed the rule before the second run](https://github.com/shiinalight/Quantum-Simulator-CUDA-Q/commit/b152b66): same circuit, same corrections, 360,448 shots, and "better" means more than 3 standard errors.
 
 | Millihartree above exact | Raw | Readout corrected | + symmetry check |
 |---|---|---|---|
@@ -161,7 +161,7 @@ The last line should print PASS. `make_vectors.py` creates new test circuits.
 
 ## Run it yourself
 
-Open a notebook in [Google Colab](https://colab.research.google.com/github/shiinalight/quantum-simulator-cudaq) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in notebook 1 need a GPU. Notebooks 4 and 5 also run without an IBM account: with `USE_REAL_CHIP = False` they use a simulated chip.
+Open a notebook in [Google Colab](https://colab.research.google.com/github/shiinalight/Quantum-Simulator-CUDA-Q) and choose Runtime > Run all. The first cell installs everything. Only the GPU lines in notebook 1 need a GPU. Notebooks 4 and 5 also run without an IBM account: with `USE_REAL_CHIP = False` they use a simulated chip.
 
 Tested with CUDA-Q 0.17.0, Python 3.13 and GHDL 4.1. The interactive version uses [three.js](https://threejs.org) and the Inter font.
 
